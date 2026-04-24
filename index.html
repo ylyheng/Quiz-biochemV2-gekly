@@ -1,0 +1,652 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+  :root {
+    --bg-page: #f3f8fb;
+    --bg-page-2: #f9efe4;
+    --card-bg: #ffffff;
+    --text-main: #19222f;
+    --text-muted: #526174;
+    --line: #d4dce6;
+    --line-soft: #e7edf3;
+    --accent: #0f95a3;
+    --accent-deep: #0a6b78;
+    --accent-soft: #dbf6f8;
+    --success-bg: #e9f9ef;
+    --success-line: #51a16f;
+    --success-text: #17562d;
+    --danger-bg: #ffefef;
+    --danger-line: #e06c70;
+    --danger-text: #7b1f22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Sora', 'Segoe UI', sans-serif;
+    color: var(--text-main);
+    background:
+      linear-gradient(rgba(243, 248, 251, 0.84), rgba(249, 239, 228, 0.84)),
+      url('photo/photo_2025-04-14_19-37-21.jpg') center/cover no-repeat fixed;
+    padding: 28px 14px;
+  }
+
+  #quiz-app {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    padding: 26px;
+    background: var(--card-bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 22px;
+    box-shadow: 0 22px 54px rgba(16, 38, 56, 0.12);
+    animation: fade-up 0.5s ease;
+  }
+
+  #setup-screen,
+  #quiz-screen,
+  #result-screen {
+    animation: fade-up 0.28s ease;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .setup-lead,
+  .result-intro {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .quiz-top span {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--line-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #16a9b9, #0f95a3);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  #q-num {
+    font-size: 12px;
+    color: #8a98a8;
+    margin-bottom: 6px;
+  }
+
+  #q-text {
+    font-family: 'Space Grotesk', 'Sora', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: #132131;
+  }
+
+  #options {
+    margin-bottom: 8px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    margin-bottom: 9px;
+    line-height: 1.5;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: #73c7cf;
+    background: #f4fcfd;
+    transform: translateX(2px);
+  }
+
+  .opt-btn.correct {
+    background: var(--success-bg);
+    border-color: var(--success-line);
+    color: var(--success-text);
+  }
+
+  .opt-btn.wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger-line);
+    color: var(--danger-text);
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    display: none;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    border: 1px solid transparent;
+  }
+
+  .feedback-box.feedback-correct {
+    background: var(--success-bg);
+    border-color: var(--success-line);
+    color: var(--success-text);
+  }
+
+  .feedback-box.feedback-wrong {
+    background: var(--danger-bg);
+    border-color: var(--danger-line);
+    color: var(--danger-text);
+  }
+
+  .action-row,
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    padding: 11px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .action-btn:hover {
+    border-color: #a6d8dd;
+    background: #f6fdfe;
+  }
+
+  .action-btn.primary {
+    background: linear-gradient(180deg, #17a8b8, #0f95a3);
+    border-color: #0f95a3;
+    color: #fff;
+  }
+
+  .action-btn.primary:hover {
+    background: linear-gradient(180deg, #1498a7, #0d8693);
+    border-color: #0d8693;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    text-align: center;
+    padding: 14px;
+    background: #f7fafc;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: 'Space Grotesk', 'Sora', sans-serif;
+    color: #143349;
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  #res-score {
+    color: var(--accent-deep);
+  }
+
+  #res-skip {
+    color: #647789;
+  }
+
+  #res-msg {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  #review-list {
+    margin-top: 22px;
+  }
+
+  .review-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+  }
+
+  .review-card {
+    background: #f8fbfd;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .review-q {
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+
+  .review-your {
+    color: var(--danger-text);
+  }
+
+  .review-correct {
+    color: var(--success-text);
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    #quiz-app { padding: 16px; border-radius: 16px; }
+    #q-text { font-size: 20px; }
+    .stat-grid { grid-template-columns: 1fr; }
+    .action-btn { width: 100%; }
+    .action-row,
+    .result-actions { gap: 8px; }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+<div id="quiz-app">
+  <h2 class="sr-only">Biochemistry Quiz</h2>
+  <div id="setup-screen">
+    <p class="setup-lead">This session includes all questions in one run.</p>
+    <button class="action-btn primary" id="start-btn">Start all questions</button>
+  </div>
+  <div id="quiz-screen" style="display:none;">
+    <div class="quiz-top">
+      <span id="q-label">Q 1 of 20</span>
+      <span id="score-label">Score: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <p id="q-num"></p>
+    <p id="q-text"></p>
+    <div id="options"></div>
+    <div id="feedback" class="feedback-box"></div>
+    <div class="action-row">
+      <button class="action-btn" id="skip-btn">Skip</button>
+      <button class="action-btn primary" id="next-btn" style="display:none;">Next ></button>
+    </div>
+  </div>
+  <div id="result-screen" style="display:none;">
+    <p class="result-intro">Quiz complete!</p>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-num" id="res-score"></div><div class="stat-lbl">Correct</div></div>
+      <div class="stat"><div class="stat-num" id="res-pct"></div><div class="stat-lbl">Accuracy</div></div>
+      <div class="stat"><div class="stat-num" id="res-skip"></div><div class="stat-lbl">Skipped</div></div>
+    </div>
+    <p id="res-msg"></p>
+    <div class="result-actions">
+      <button class="action-btn primary" id="retry-btn">Try again</button>
+      <button class="action-btn" id="setup-btn">Change settings</button>
+    </div>
+    <div id="review-list"></div>
+  </div>
+</div>
+<script>
+const ALL_QUESTIONS = [
+  {q:"What elements make up carbohydrates?",opts:["Carbon, hydrogen, and nitrogen","Carbon, hydrogen, and oxygen","Carbon, oxygen, and phosphorus","Hydrogen, oxygen, and nitrogen"],ans:1,sec:0},
+  {q:"What is the general chemical formula of carbohydrates?",opts:["CₙH₂ₙOₙ","Cₙ(H₂O)ₙ","C₂ₙHₙO₂ₙ","CH₂O"],ans:1,sec:0},
+  {q:"Chemically, all carbohydrates are:",opts:["Polyhydroxy aldehydes or ketones","Polyamino acids","Polynucleotides","Polyunsaturated fatty acids"],ans:0,sec:0},
+  {q:"Which of the following is NOT a function of carbohydrates?",opts:["Immediate energy source","Stored as glycogen","Main component of cell membranes (glycoproteins)","Catalyzing biochemical reactions"],ans:3,sec:0},
+  {q:"What sugar is found in DNA?",opts:["Glucose","Fructose","Ribose","Deoxyribose"],ans:3,sec:0},
+  {q:"Which sugar is found in RNA?",opts:["Deoxyribose","Ribose","Sucrose","Lactose"],ans:1,sec:0},
+  {q:"What is the milk sugar for infants called?",opts:["Sucrose","Maltose","Lactose","Fructose"],ans:2,sec:0},
+  {q:"Monosaccharides cannot be:",opts:["Hydrolyzed into simpler carbohydrates","Dissolved in water","Used for energy","Found in plants"],ans:0,sec:0},
+  {q:"Which of the following is a hexose?",opts:["Ribose","Glucose","Glyceraldehyde","Erythrose"],ans:1,sec:0},
+  {q:"Which of the following is a ketose?",opts:["Glucose","Galactose","Fructose","Mannose"],ans:2,sec:0},
+  {q:"How many carbon atoms does a pentose sugar contain?",opts:["3","4","5","6"],ans:2,sec:0},
+  {q:"Oligosaccharides contain how many monosaccharide units?",opts:["1–5","2–10","10–20","More than 20"],ans:1,sec:0},
+  {q:"Which of the following is a disaccharide?",opts:["Glucose","Fructose","Sucrose","Starch"],ans:2,sec:0},
+  {q:"What type of glycosidic linkage is found in maltose?",opts:["α-1,2","α-1,4","β-1,4","α1-β2"],ans:1,sec:0},
+  {q:"Sucrose is composed of:",opts:["Two glucose molecules","Glucose and galactose","Glucose and fructose","Two fructose molecules"],ans:2,sec:0},
+  {q:"Lactose is composed of:",opts:["Glucose + glucose","Glucose + fructose","Galactose + glucose","Galactose + fructose"],ans:2,sec:0},
+  {q:"Which disaccharide is non-reducing?",opts:["Maltose","Lactose","Sucrose","Isomaltose"],ans:2,sec:0},
+  {q:"What is the storage carbohydrate in plants?",opts:["Glycogen","Cellulose","Starch","Sucrose"],ans:2,sec:0},
+  {q:"What is the storage carbohydrate in animals?",opts:["Starch","Cellulose","Glycogen","Glucose"],ans:2,sec:0},
+  {q:"Where is glycogen stored in the human body?",opts:["Brain and heart","Liver and muscles","Kidneys and lungs","Skin and bones"],ans:1,sec:0},
+  {q:"Which polysaccharide is a major component of dietary fiber and cannot be digested by humans?",opts:["Starch","Glycogen","Cellulose","Amylopectin"],ans:2,sec:0},
+  {q:"What type of glycosidic bonds are present in cellulose?",opts:["α(1→4)","α(1→6)","β(1→4)","β(1→6)"],ans:2,sec:0},
+  {q:"D-mannose and D-glucose differ at which carbon?",opts:["C1","C2","C3","C4"],ans:1,sec:0},
+  {q:"D-galactose and D-glucose differ at which carbon?",opts:["C1","C2","C3","C4"],ans:3,sec:0},
+  {q:"Carbohydrate digestion begins in the:",opts:["Stomach","Mouth","Small intestine","Large intestine"],ans:1,sec:0},
+  {q:"Which enzyme is found in saliva and begins starch digestion?",opts:["Pepsin","Trypsin","Salivary amylase (ptyalin)","Lipase"],ans:2,sec:0},
+  {q:"Why does carbohydrate digestion stop in the stomach?",opts:["No enzymes are present","High acidity inactivates salivary amylase","Carbohydrates are completely digested in the mouth","The stomach only digests proteins"],ans:1,sec:0},
+  {q:"Which enzyme continues starch digestion in the small intestine?",opts:["Salivary amylase","Pancreatic amylase","Pepsin","Lipase"],ans:1,sec:0},
+  {q:"Which enzyme digests lactose?",opts:["Maltase","Sucrase","Lactase","Amylase"],ans:2,sec:0},
+  {q:"Lactose intolerance is caused by:",opts:["Absence or low availability of lactase","Excess lactase production","Too much glucose in the diet","Bacterial infection"],ans:0,sec:0},
+  {q:"Where does glycolysis occur in the cell?",opts:["Nucleus","Mitochondria","Cytosol","Ribosomes"],ans:2,sec:0},
+  {q:"Under aerobic conditions, the end product of glycolysis is:",opts:["Lactate","Ethanol","Pyruvate","Acetyl CoA"],ans:2,sec:0},
+  {q:"Under anaerobic conditions, the end product of glycolysis is:",opts:["Pyruvate","Lactate","Glucose","Oxaloacetate"],ans:1,sec:0},
+  {q:"Which enzyme catalyzes the conversion of glucose to glucose-6-phosphate?",opts:["Phosphofructokinase","Hexokinase or glucokinase","Pyruvate kinase","Aldolase"],ans:1,sec:0},
+  {q:"Gluconeogenesis is the synthesis of glucose from:",opts:["Other carbohydrates","Non-carbohydrate precursors","Only fatty acids","Only proteins"],ans:1,sec:0},
+  {q:"The Pentose Phosphate Pathway (PPP) produces:",opts:["ATP and CO₂","NADPH and ribose-5-phosphate","Glucose and oxygen","Pyruvate and lactate"],ans:1,sec:0},
+  {q:"How much energy does fat yield per gram?",opts:["4 Calories","9 Calories","7 Calories","5 Calories"],ans:1,sec:1},
+  {q:"Triacylglycerols comprise what percentage of body lipids?",opts:["50-60%","70-80%","85-90%","95-98%"],ans:3,sec:1},
+  {q:"A fat molecule consists of:",opts:["Glycerol and amino acids","Glycerol and fatty acids","Glucose and fatty acids","Glycerol and nucleic acids"],ans:1,sec:1},
+  {q:"Which of the following is a phospholipid?",opts:["Lecithin","Cerebroside","Cholesterol","Triacylglycerol"],ans:0,sec:1},
+  {q:"Lipoproteins are important for:",opts:["Energy storage only","Lipid transport in blood","Cell wall structure","Enzyme catalysis"],ans:1,sec:1},
+  {q:"Which type of fatty acid increases 'bad' cholesterol (LDL)?",opts:["Unsaturated fatty acids","Saturated fatty acids","Monounsaturated fatty acids","Essential fatty acids"],ans:1,sec:1},
+  {q:"Which lipoprotein is considered 'good cholesterol'?",opts:["LDL","VLDL","HDL","Chylomicrons"],ans:2,sec:1},
+  {q:"Which lipoprotein transports cholesterol from the liver to peripheral tissues?",opts:["HDL","LDL","Chylomicrons","VLDL"],ans:1,sec:1},
+  {q:"Essential fatty acids:",opts:["Can be synthesized in the body","Cannot be synthesized and must come from diet","Are only found in animal products","Are always saturated"],ans:1,sec:1},
+  {q:"Which of the following is an essential fatty acid?",opts:["Oleic acid","Palmitic acid","Linoleic acid","Stearic acid"],ans:2,sec:1},
+  {q:"The main site of lipid digestion is the:",opts:["Mouth","Stomach","Small intestine","Large intestine"],ans:2,sec:1},
+  {q:"Bile salts function in lipid digestion by:",opts:["Hydrolyzing triglycerides","Emulsifying fats","Activating lipase","Transporting fatty acids"],ans:1,sec:1},
+  {q:"The main enzyme for fat digestion in the small intestine is:",opts:["Lingual lipase","Gastric lipase","Pancreatic lipase","Intestinal lipase"],ans:2,sec:1},
+  {q:"The process of breaking down triglycerides into free fatty acids and glycerol is called:",opts:["Lipogenesis","Lipolysis","β-oxidation","Ketogenesis"],ans:1,sec:1},
+  {q:"The main process by which fatty acids are oxidized to produce energy is:",opts:["α-oxidation","β-oxidation","ω-oxidation","Glycolysis"],ans:1,sec:1},
+  {q:"β-oxidation of fatty acids occurs in the:",opts:["Cytosol","Nucleus","Mitochondria","Endoplasmic reticulum"],ans:2,sec:1},
+  {q:"The end product of each β-oxidation cycle is:",opts:["Pyruvate","Lactate","Acetyl CoA","Oxaloacetate"],ans:2,sec:1},
+  {q:"The rate-limiting enzyme in cholesterol biosynthesis is:",opts:["Citrate synthase","HMG-CoA reductase","Pyruvate carboxylase","Glycogen synthase"],ans:1,sec:1},
+  {q:"Proteins are made up of monomers called:",opts:["Nucleotides","Monosaccharides","Amino acids","Fatty acids"],ans:2,sec:2},
+  {q:"Which amino acid contains a sulfhydryl (–SH) group?",opts:["Methionine","Cysteine","Serine","Threonine"],ans:1,sec:2},
+  {q:"Essential amino acids must be obtained from:",opts:["Synthesized in the body","The diet","Only from plants","Only from animal products"],ans:1,sec:2},
+  {q:"Which of the following is an essential amino acid?",opts:["Glycine","Alanine","Lysine","Serine"],ans:2,sec:2},
+  {q:"The primary structure of a protein refers to:",opts:["The folding into α-helices and β-sheets","The linear sequence of amino acids","The three-dimensional folding of a single chain","The interaction of multiple polypeptide chains"],ans:1,sec:2},
+  {q:"What type of bond links amino acids together in a protein?",opts:["Hydrogen bond","Disulfide bond","Peptide bond","Ionic bond"],ans:2,sec:2},
+  {q:"The secondary structure of a protein includes:",opts:["Linear sequence of amino acids","α-helix and β-pleated sheets","3D folding of a single chain","Multiple polypeptide chains"],ans:1,sec:2},
+  {q:"Hemoglobin is an example of:",opts:["Primary structure","Secondary structure","Tertiary structure","Quaternary structure (tetramer)"],ans:3,sec:2},
+  {q:"Protein digestion begins in the:",opts:["Mouth","Stomach","Small intestine","Large intestine"],ans:1,sec:2},
+  {q:"Ammonia is detoxified in the liver by conversion to:",opts:["Glucose","Uric acid","Urea","Creatinine"],ans:2,sec:2},
+  {q:"An enzyme is a:",opts:["Carbohydrate that provides energy","Protein that catalyzes biochemical reactions","Lipid that stores energy","Nucleic acid that carries genetic information"],ans:1,sec:2},
+  {q:"The specific location on an enzyme where the substrate binds is called the:",opts:["Allosteric site","Active site","Binding domain","Inhibitor site"],ans:1,sec:2},
+  {q:"At high temperatures (60-70°C), enzymes:",opts:["Work faster","Become denatured and lose activity","Become more specific","Change their substrate specificity"],ans:1,sec:2},
+  {q:"A competitive inhibitor binds to the:",opts:["Allosteric site","Active site of the enzyme","Substrate","Product"],ans:1,sec:2},
+  {q:"The Central Dogma of molecular biology states that information flows from:",opts:["Protein → RNA → DNA","DNA → RNA → Protein","RNA → DNA → Protein","Protein → DNA → RNA"],ans:1,sec:2},
+  {q:"The start codon that signals the beginning of translation is:",opts:["UAA","UAG","UGA","AUG"],ans:3,sec:2},
+  {q:"The molecule that carries specific amino acids to the ribosome during translation is:",opts:["mRNA","rRNA","tRNA","DNA"],ans:2,sec:2},
+  {q:"Fat-soluble vitamins include:",opts:["Vitamin C and B complex","Vitamin A, D, E, and K","Only vitamin A and C","Vitamin B12 and folate"],ans:1,sec:3},
+  {q:"Which of the following is a water-soluble vitamin?",opts:["Vitamin A","Vitamin D","Vitamin C","Vitamin K"],ans:2,sec:3},
+  {q:"Excess consumption of fat-soluble vitamins can lead to:",opts:["Immediate excretion in urine","Accumulation and toxic effects","Enhanced absorption of other vitamins","No adverse effects"],ans:1,sec:3},
+  {q:"Night blindness is an early symptom of deficiency of:",opts:["Vitamin C","Vitamin A","Vitamin D","Vitamin E"],ans:1,sec:3},
+  {q:"The active form of vitamin D is:",opts:["Ergocalciferol","Cholecalciferol","1,25-dihydroxycholecalciferol (calcitriol)","7-dehydrocholesterol"],ans:2,sec:3},
+  {q:"Deficiency of vitamin D in children causes:",opts:["Scurvy","Rickets","Beriberi","Pellagra"],ans:1,sec:3},
+  {q:"The primary function of vitamin E is:",opts:["Blood clotting","Calcium absorption","Antioxidant activity","Vision"],ans:2,sec:3},
+  {q:"Vitamin K is essential for:",opts:["Antioxidant function","Blood coagulation (clotting)","Calcium absorption","Vision"],ans:1,sec:3},
+  {q:"Deficiency of vitamin C causes:",opts:["Beriberi","Scurvy","Pellagra","Rickets"],ans:1,sec:3},
+  {q:"Deficiency of thiamine (B1) causes:",opts:["Pellagra","Beriberi","Scurvy","Rickets"],ans:1,sec:3},
+  {q:"The coenzyme forms of riboflavin (B2) are:",opts:["NAD+ and NADP+","FMN and FAD","TPP and TTP","CoA and ACP"],ans:1,sec:3},
+  {q:"Deficiency of niacin (B3) causes:",opts:["Beriberi","Pellagra","Scurvy","Rickets"],ans:1,sec:3},
+  {q:"Pellagra is characterized by the '3 D's':",opts:["Dermatitis, diarrhea, dementia","Dermatitis, diabetes, dysentery","Diarrhea, dyspnea, dizziness","Dementia, depression, diarrhea"],ans:0,sec:3},
+  {q:"The active coenzyme form of vitamin B6 is:",opts:["TPP","FMN","Pyridoxal phosphate (PLP)","NADP+"],ans:2,sec:3},
+  {q:"Raw egg whites can cause biotin deficiency because they contain:",opts:["Avidin, which binds biotin","Trypsin inhibitor","Lipase","Protease"],ans:0,sec:3},
+  {q:"Folic acid deficiency causes:",opts:["Pernicious anemia","Megaloblastic anemia","Hemolytic anemia","Sickle cell anemia"],ans:1,sec:3},
+  {q:"Absorption of vitamin B12 requires:",opts:["Bile salts","Intrinsic factor (secreted by the stomach)","Pancreatic enzymes","Vitamin C"],ans:1,sec:3},
+  {q:"Pernicious anemia is caused by:",opts:["Vitamin B12 deficiency due to lack of intrinsic factor","Folic acid deficiency","Iron deficiency","Vitamin C deficiency"],ans:0,sec:3},
+  {q:"Nucleic acids are polymers of:",opts:["Amino acids","Nucleotides","Monosaccharides","Fatty acids"],ans:1,sec:4},
+  {q:"A nucleotide consists of:",opts:["Sugar + phosphate","Sugar + nitrogenous base","Sugar + phosphate + nitrogenous base","Phosphate + nitrogenous base"],ans:2,sec:4},
+  {q:"Which sugar is found in DNA?",opts:["Ribose","Deoxyribose","Glucose","Fructose"],ans:1,sec:4},
+  {q:"Which sugar is found in RNA?",opts:["Deoxyribose","Ribose","Sucrose","Lactose"],ans:1,sec:4},
+  {q:"Which of the following is a purine base?",opts:["Cytosine","Thymine","Uracil","Adenine"],ans:3,sec:4},
+  {q:"The pyrimidine base found only in DNA is:",opts:["Uracil","Thymine","Cytosine","Guanine"],ans:1,sec:4},
+  {q:"The pyrimidine base found only in RNA is:",opts:["Thymine","Cytosine","Uracil","Adenine"],ans:2,sec:4},
+  {q:"In DNA, adenine pairs with:",opts:["Guanine","Cytosine","Thymine","Uracil"],ans:2,sec:4},
+  {q:"How many hydrogen bonds form between guanine and cytosine?",opts:["1","2","3","4"],ans:2,sec:4},
+  {q:"DNA has a:",opts:["Single helix structure","Double helix structure","Triple helix structure","Linear non-helical structure"],ans:1,sec:4},
+  {q:"The two strands of DNA run:",opts:["Parallel (5'→3' and 5'→3')","Antiparallel (5'→3' and 3'→5')","Perpendicular to each other","In opposite directions but not consistently"],ans:1,sec:4},
+  {q:"Which type of RNA makes up 80% of cellular RNA and is a structural component of ribosomes?",opts:["mRNA","tRNA","rRNA","hnRNA"],ans:2,sec:4},
+  {q:"Which type of RNA carries genetic information from DNA to the ribosome?",opts:["mRNA","tRNA","rRNA","snRNA"],ans:0,sec:4},
+  {q:"Nucleotides are linked together by:",opts:["Peptide bonds","Hydrogen bonds","Phosphodiester bonds","Disulfide bonds"],ans:2,sec:4},
+  {q:"The end product of purine nucleotide degradation in humans is:",opts:["Urea","Ammonia","Uric acid","Allantoin"],ans:2,sec:4},
+  {q:"The enzyme that converts hypoxanthine to xanthine and xanthine to uric acid is:",opts:["Nucleotidase","Purine nucleoside phosphorylase","Xanthine oxidase","Guanase"],ans:2,sec:4},
+  {q:"Elevated serum uric acid concentration is called:",opts:["Hyperuricemia","Hypouricemia","Uricosuria","Uremia"],ans:0,sec:4},
+  {q:"The condition characterized by uric acid crystal deposition in joints is called:",opts:["Rickets","Gout","Scurvy","Pellagra"],ans:1,sec:4},
+  {q:"Uric acid serves as a natural ______ in the living system.",opts:["Energy source","Antioxidant","Enzyme activator","Hormone"],ans:1,sec:4},
+  {q:"Which carbohydrate is commonly called blood sugar?",opts:["Fructose","Galactose","Glucose","Mannose"],ans:2,sec:0},
+  {q:"What enzyme converts glucose-6-phosphate to fructose-6-phosphate in glycolysis?",opts:["Hexokinase","Phosphoglucose isomerase","Aldolase","Pyruvate kinase"],ans:1,sec:0},
+  {q:"Which glycolytic enzyme is considered the main rate-limiting step?",opts:["Hexokinase","Phosphofructokinase-1","Enolase","Lactate dehydrogenase"],ans:1,sec:0},
+  {q:"What is the net ATP gain from glycolysis per glucose molecule?",opts:["1 ATP","2 ATP","4 ATP","6 ATP"],ans:1,sec:0},
+  {q:"Which enzyme breaks down glycogen in glycogenolysis?",opts:["Glycogen synthase","Glycogen phosphorylase","Branching enzyme","Hexokinase"],ans:1,sec:0},
+  {q:"Which hormone generally promotes glycogen breakdown in liver?",opts:["Insulin","Glucagon","Thyroxine","Calcitonin"],ans:1,sec:0},
+  {q:"Which carbohydrate is found in plant cell walls?",opts:["Starch","Cellulose","Glycogen","Sucrose"],ans:1,sec:0},
+  {q:"Amylase hydrolyzes which type of bonds in starch?",opts:["Alpha-1,4 glycosidic bonds","Beta-1,4 glycosidic bonds","Peptide bonds","Phosphodiester bonds"],ans:0,sec:0},
+  {q:"Which monosaccharide is the sweetest naturally occurring sugar?",opts:["Glucose","Fructose","Galactose","Mannose"],ans:1,sec:0},
+  {q:"In prolonged fasting, glucose can be produced from alanine mainly in the:",opts:["Liver","Pancreas","Spleen","Adipose tissue"],ans:0,sec:0},
+  {q:"Which lipid class is the major structural component of cell membranes?",opts:["Triacylglycerols","Phospholipids","Waxes","Cholesteryl esters"],ans:1,sec:1},
+  {q:"Which lipoprotein primarily transports dietary triglycerides from intestine?",opts:["HDL","LDL","Chylomicrons","IDL"],ans:2,sec:1},
+  {q:"What is the precursor molecule for steroid hormones?",opts:["Acetyl CoA","Cholesterol","Palmitate","Phosphatidylcholine"],ans:1,sec:1},
+  {q:"Which apolipoprotein activates lipoprotein lipase?",opts:["ApoB-100","ApoC-II","ApoE","ApoA-I"],ans:1,sec:1},
+  {q:"Where are ketone bodies primarily synthesized?",opts:["Kidney cortex","Liver mitochondria","Adipose cytosol","Skeletal muscle"],ans:1,sec:1},
+  {q:"Which ketone body is not a true ketone chemically?",opts:["Acetoacetate","Beta-hydroxybutyrate","Acetone","All are true ketones"],ans:1,sec:1},
+  {q:"Carnitine is required for transport of long-chain fatty acids into the:",opts:["Nucleus","Mitochondrial matrix","Endoplasmic reticulum","Peroxisome"],ans:1,sec:1},
+  {q:"Which enzyme synthesizes fatty acids in cytosol?",opts:["Acetyl CoA carboxylase complex","Fatty acid synthase complex","HMG-CoA reductase","Hormone-sensitive lipase"],ans:1,sec:1},
+  {q:"The first committed step in fatty acid synthesis is catalyzed by:",opts:["Citrate lyase","Acetyl CoA carboxylase","Malic enzyme","Pyruvate dehydrogenase"],ans:1,sec:1},
+  {q:"Omega-3 fatty acids are best described as:",opts:["Essential polyunsaturated fatty acids","Nonessential saturated fats","Trans fats","Sterols"],ans:0,sec:1},
+  {q:"How many amino acids are considered standard proteinogenic amino acids?",opts:["10","20","30","64"],ans:1,sec:2},
+  {q:"Which amino acid is the major precursor for nitric oxide?",opts:["Arginine","Leucine","Tryptophan","Aspartate"],ans:0,sec:2},
+  {q:"Amino acids are linked by peptide bonds between:",opts:["Two amino groups","Two carboxyl groups","Amino group and carboxyl group","Two side chains"],ans:2,sec:2},
+  {q:"Which protein structure level describes local folding like alpha-helix?",opts:["Primary","Secondary","Tertiary","Quaternary"],ans:1,sec:2},
+  {q:"What is the main function of chaperone proteins?",opts:["Digest proteins","Assist proper protein folding","Synthesize amino acids","Store oxygen"],ans:1,sec:2},
+  {q:"Pepsin is activated from pepsinogen mainly by:",opts:["Bicarbonate","Hydrochloric acid","Trypsin","Bile salts"],ans:1,sec:2},
+  {q:"Trypsinogen is activated in the intestine by:",opts:["Enteropeptidase","Pepsin","Amylase","Lipase"],ans:0,sec:2},
+  {q:"Which amino acid is purely ketogenic?",opts:["Alanine","Leucine","Aspartate","Serine"],ans:1,sec:2},
+  {q:"Transamination reactions typically require which coenzyme?",opts:["Biotin","Pyridoxal phosphate","Thiamine pyrophosphate","FAD"],ans:1,sec:2},
+  {q:"The urea cycle primarily occurs in the:",opts:["Kidney","Liver","Brain","Muscle"],ans:1,sec:2},
+  {q:"Vitamin A is important for:",opts:["Blood clotting","Vision and epithelial health","Collagen hydroxylation","Nerve conduction"],ans:1,sec:3},
+  {q:"The antioxidant vitamin that protects membranes from peroxidation is:",opts:["Vitamin C","Vitamin D","Vitamin E","Vitamin K"],ans:2,sec:3},
+  {q:"Vitamin C is required for hydroxylation of:",opts:["Proline and lysine in collagen","Glucose in glycogen","Tyrosine in melanin","Cholesterol in bile acids"],ans:0,sec:3},
+  {q:"Which vitamin deficiency can cause megaloblastic anemia?",opts:["Vitamin C","Folate","Vitamin K","Vitamin D"],ans:1,sec:3},
+  {q:"Which vitamin is primarily synthesized in skin on sunlight exposure?",opts:["Vitamin A","Vitamin D","Vitamin E","Vitamin B12"],ans:1,sec:3},
+  {q:"Niacin is a precursor of which coenzymes?",opts:["FAD and FMN","NAD+ and NADP+","TPP and PLP","CoA and ACP"],ans:1,sec:3},
+  {q:"Thiamine pyrophosphate is the active form of:",opts:["Vitamin B1","Vitamin B2","Vitamin B6","Vitamin B12"],ans:0,sec:3},
+  {q:"Biotin acts mainly in:",opts:["Oxidation-reduction reactions","Carboxylation reactions","Transamination reactions","Hydrolysis reactions"],ans:1,sec:3},
+  {q:"Which vitamin is required for gamma-carboxylation of clotting factors?",opts:["Vitamin A","Vitamin K","Vitamin C","Vitamin E"],ans:1,sec:3},
+  {q:"Deficiency of vitamin B12 may cause neurological symptoms due to:",opts:["Demyelination","Excess ATP","Hypercalcemia","Hypouricemia"],ans:0,sec:3},
+  {q:"DNA replication is semiconservative, meaning:",opts:["Both strands are entirely new","One old and one new strand form each daughter DNA","Only RNA is replicated","Replication occurs without template"],ans:1,sec:4},
+  {q:"Which enzyme synthesizes DNA from a DNA template?",opts:["RNA polymerase","DNA polymerase","Ligase","Topoisomerase"],ans:1,sec:4},
+  {q:"Which enzyme joins Okazaki fragments during DNA replication?",opts:["Helicase","Primase","DNA ligase","Exonuclease"],ans:2,sec:4},
+  {q:"RNA polymerase requires which primer to begin transcription?",opts:["DNA primer","RNA primer","Protein primer","No primer"],ans:3,sec:4},
+  {q:"The codon is located on:",opts:["tRNA","mRNA","rRNA","DNA template strand only"],ans:1,sec:4},
+  {q:"The anticodon is located on:",opts:["mRNA","tRNA","rRNA","DNA"],ans:1,sec:4},
+  {q:"Which base pairing occurs in RNA?",opts:["A with T","A with U","G with T","C with A"],ans:1,sec:4},
+  {q:"Which RNA type carries amino acids to ribosome?",opts:["mRNA","tRNA","rRNA","miRNA"],ans:1,sec:4},
+  {q:"A mutation that changes one amino acid to another is called:",opts:["Nonsense mutation","Silent mutation","Missense mutation","Frameshift mutation"],ans:2,sec:4},
+  {q:"A mutation introducing a premature stop codon is:",opts:["Missense","Nonsense","Silent","Neutral"],ans:1,sec:4},
+  {q:"Which enzyme unwinds DNA double helix during replication?",opts:["Helicase","Ligase","Polymerase I","Primase"],ans:0,sec:4},
+  {q:"Which molecule donates one-carbon units in nucleotide synthesis?",opts:["Biotin","Tetrahydrofolate","Carnitine","Coenzyme A"],ans:1,sec:4},
+  {q:"De novo purine ring synthesis begins on:",opts:["Free ribose","Ribose-5-phosphate as PRPP","Amino acid backbone","DNA strand"],ans:1,sec:4},
+  {q:"Ribonucleotide reductase converts:",opts:["Ribonucleotides to deoxyribonucleotides","Deoxyribonucleotides to ribonucleotides","Purines to pyrimidines","Uric acid to allantoin"],ans:0,sec:4},
+  {q:"Which enzyme is inhibited by allopurinol in gout therapy?",opts:["Adenosine deaminase","Xanthine oxidase","Ribonucleotide reductase","PRPP synthetase"],ans:1,sec:4},
+  {q:"The sugar-phosphate backbone in nucleic acids is linked by:",opts:["Glycosidic bonds","Phosphodiester bonds","Peptide bonds","Hydrogen bonds"],ans:1,sec:4},
+  {q:"Which process produces mRNA from DNA?",opts:["Translation","Transcription","Replication","Transamination"],ans:1,sec:4},
+  {q:"Which process converts mRNA sequence into protein sequence?",opts:["Replication","Transcription","Translation","Reverse transcription"],ans:2,sec:4},
+  {q:"In eukaryotes, transcription occurs mainly in the:",opts:["Cytoplasm","Nucleus","Ribosome","Mitochondrial matrix only"],ans:1,sec:4},
+  {q:"The wobble hypothesis explains flexibility in pairing at the ______ position of codon.",opts:["First","Second","Third","All"],ans:2,sec:4},
+  {q:"Transfer RNA is best described as:",opts:["Catalytic RNA only","Adaptor molecule in translation","DNA repair enzyme","Lipid carrier"],ans:1,sec:4},
+  {q:"Which nitrogenous base is absent in RNA?",opts:["Adenine","Guanine","Cytosine","Thymine"],ans:3,sec:4}
+];
+
+let questions = [], idx = 0, score = 0, skipped = 0, answered = false;
+let wrongAnswers = [];
+
+function toAsciiText(input) {
+  const map = {
+    'ₙ': 'n',
+    '₂': '2',
+    '₅': '5',
+    'α': 'alpha',
+    'β': 'beta',
+    'ω': 'omega',
+    '→': '->',
+    '–': '-',
+    '—': '-',
+    '✓': '',
+    '✗': ''
+  };
+  return String(input)
+    .replace(/[ₙ₂₅αβω→–—✓✗]/g, ch => map[ch] || ch)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+ALL_QUESTIONS.forEach(q => {
+  q.q = toAsciiText(q.q);
+  q.opts = q.opts.map(toAsciiText);
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  questions = [...ALL_QUESTIONS];
+  idx = 0; score = 0; skipped = 0; wrongAnswers = [];
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQ();
+});
+
+function renderQ() {
+  answered = false;
+  const q = questions[idx];
+  document.getElementById('q-label').textContent = `Q ${idx+1} of ${questions.length}`;
+  document.getElementById('score-label').textContent = `Score: ${score}`;
+  document.getElementById('prog').style.width = `${(idx/questions.length)*100}%`;
+  document.getElementById('q-num').textContent = '';
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('feedback').className = 'feedback-box';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('skip-btn').style.display = 'inline-block';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = `${labels[i]}. ${o}`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    opts.appendChild(btn);
+  });
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[idx];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+
+  if (i === q.ans) {
+    score++;
+    btns[i].classList.add('correct');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box feedback-correct';
+    fb.textContent = 'Correct!';
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    wrongAnswers.push({ q: q.q, yourAns: q.opts[i], correct: q.opts[q.ans] });
+    fb.style.display = 'block';
+    fb.className = 'feedback-box feedback-wrong';
+    fb.textContent = `Correct answer: ${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}`;
+  }
+  document.getElementById('skip-btn').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+document.getElementById('skip-btn').addEventListener('click', () => {
+  skipped++;
+  wrongAnswers.push({ q: questions[idx].q, yourAns: 'Skipped', correct: questions[idx].opts[questions[idx].ans] });
+  advance();
+});
+
+document.getElementById('next-btn').addEventListener('click', advance);
+
+function advance() {
+  idx++;
+  if (idx >= questions.length) { showResults(); return; }
+  renderQ();
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('res-score').textContent = `${score}/${questions.length}`;
+  document.getElementById('res-pct').textContent = `${pct}%`;
+  document.getElementById('res-skip').textContent = skipped;
+  const msgs = ['Keep studying - you can do it!','Getting there, keep reviewing!','Good work!','Great job!','Excellent - outstanding!'];
+  const mi = pct < 40 ? 0 : pct < 60 ? 1 : pct < 75 ? 2 : pct < 90 ? 3 : 4;
+  document.getElementById('res-msg').textContent = msgs[mi];
+  document.getElementById('prog').style.width = '100%';
+
+  const rev = document.getElementById('review-list');
+  if (wrongAnswers.length) {
+    rev.innerHTML = '<p class="review-title">Review: questions to revisit</p>';
+    wrongAnswers.forEach((w, i) => {
+      const card = document.createElement('div');
+      card.className = 'review-card';
+      card.innerHTML = `<p class="review-q">${i+1}. ${w.q}</p><p class="review-your">Your answer: ${w.yourAns}</p><p class="review-correct">Correct: ${w.correct}</p>`;
+      rev.appendChild(card);
+    });
+  } else {
+    rev.innerHTML = '';
+  }
+}
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-btn').click();
+});
+
+document.getElementById('setup-btn').addEventListener('click', () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('review-list').innerHTML = '';
+  document.getElementById('setup-screen').style.display = 'block';
+});
+</script>
